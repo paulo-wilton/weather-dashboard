@@ -1,0 +1,264 @@
+
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clima | Previsão do Tempo</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+    
+    <a href="calendario/index.html" class="btn-calendario" aria-label="Abrir calendário">
+  📅 Calendário
+</a>
+
+    <main class="container">
+        <section class="card">
+
+            <div class="icon">🌤️</div>
+
+            <p class="subtitle">painel meteorológico</p>
+
+            <h1 id="hora">00:00:00</h1>
+
+            <p id="data">Carregando data...</p>
+
+            <div class="search">
+                <input
+                    type="text"
+                    id="cidade"
+                    placeholder="Digite uma cidade..."
+                >
+
+                <button id="buscar">Buscar</button>
+            </div>
+
+            <p id="clima">
+                Pesquise uma cidade para consultar o clima.
+            </p>
+
+            <div class="footer">
+                PREVISÃO DO TEMPO &copy; 2026
+            </div>
+
+        </section>
+    </main>
+
+    <script>
+
+    // ELEMENTOS HTML
+const elHora = document.getElementById("hora");
+const elDate = document.getElementById("data");
+const botao = document.getElementById("buscar");
+const inputCidade = document.getElementById("cidade");
+const elClima = document.getElementById("clima");
+
+// RELÓGIO
+function atualizarRelogio() {
+    const agora = new Date();
+
+    elHora.textContent = agora.toLocaleTimeString("pt-BR");
+
+    elDate.textContent = agora.toLocaleDateString("pt-BR", {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
+    });
+}
+
+atualizarRelogio();
+setInterval(atualizarRelogio, 1000);
+
+
+// DESCRIÇÃO DO CLIMA
+function descreverClima(codigo) {
+    const condicoes = {
+        0: "Céu limpo",
+        1: "Predominantemente limpo",
+        2: "Parcialmente nublado",
+        3: "Nublado",
+        45: "Neblina",
+        48: "Neblina com geada",
+        51: "Garoa leve",
+        53: "Garoa moderada",
+        55: "Garoa intensa",
+        61: "Chuva leve",
+        63: "Chuva moderada",
+        65: "Chuva forte",
+        66: "Chuva congelante leve",
+        67: "Chuva congelante forte",
+        71: "Neve leve",
+        73: "Neve moderada",
+        75: "Neve forte",
+        77: "Granizo fino",
+        80: "Pancadas de chuva leves",
+        81: "Pancadas de chuva moderadas",
+        82: "Pancadas de chuva fortes",
+        85: "Pancadas de neve leves",
+        86: "Pancadas de neve fortes",
+        95: "Trovoadas",
+        96: "Trovoadas com granizo leve",
+        99: "Trovoadas com granizo forte"
+    };
+
+    return condicoes[codigo] || "Condição desconhecida";
+}
+
+
+// BUSCAR CIDADE E CLIMA
+async function buscarClima() {
+    const cidade = inputCidade.value.trim();
+
+    if (!cidade) {
+        elClima.textContent = "Digite o nome de uma cidade.";
+        return;
+    }
+
+    try {
+        botao.disabled = true;
+        botao.textContent = "Buscando...";
+
+        elClima.textContent = "Consultando condições meteorológicas...";
+
+        // 1. LOCALIZAR CIDADE
+        const urlGeo =
+            `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(cidade)}&count=10&language=pt&format=json`;
+
+        const respostaGeo = await fetch(urlGeo);
+
+        if (!respostaGeo.ok) {
+            throw new Error("Erro ao localizar a cidade.");
+        }
+
+        const dadosGeo = await respostaGeo.json();
+
+        if (!dadosGeo.results || dadosGeo.results.length === 0) {
+            throw new Error("Cidade não encontrada. Verifique o nome.");
+        }
+
+        // Prioriza cidades brasileiras quando houver resultados
+        const locais = dadosGeo.results;
+
+        const local = locais.find(
+            item => item.country_code === "BR"
+        ) || locais[0];
+
+        const latitude = local.latitude;
+        const longitude = local.longitude;
+
+        // 2. CONSULTAR CLIMA PELAS COORDENADAS
+        const urlClima =
+            `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&timezone=auto`;
+
+        const respostaClima = await fetch(urlClima);
+
+        if (!respostaClima.ok) {
+            throw new Error("Não foi possível consultar o clima.");
+        }
+
+        const dados = await respostaClima.json();
+
+        const atual = dados.current;
+
+        // 3. EXIBIR RESULTADOS
+        const descricao = descreverClima(atual.weather_code);
+
+        const emoji = atual.is_day
+            ? (atual.weather_code === 0 ? "☀️" : "🌤️")
+            : "🌙";
+
+        elClima.innerHTML = `
+            <div style="text-align:center;">
+
+                <h2 style="font-size:22px; margin-bottom:8px;">
+                    ${local.name}
+                </h2>
+
+                <p style="color:#c5d9e8; font-size:13px;">
+                    ${local.admin1 || ""} - ${local.country}
+                </p>
+
+                <div style="font-size:55px; margin:15px 0;">
+                    ${emoji}
+                </div>
+
+                <h1 style="font-size:55px; margin-bottom:5px;">
+                    ${Math.round(atual.temperature_2m)}°C
+                </h1>
+
+                <p style="font-size:17px; margin-bottom:25px;">
+                    ${descricao}
+                </p>
+
+                <div style="
+                    display:grid;
+                    grid-template-columns:1fr 1fr;
+                    gap:12px;
+                    text-align:left;
+                ">
+
+                    <div style="background:rgba(255,255,255,0.10); padding:15px; border-radius:12px;">
+                        <span>🌡️ Sensação térmica</span>
+                        <h3>${Math.round(atual.apparent_temperature)}°C</h3>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.10); padding:15px; border-radius:12px;">
+                        <span>💧 Umidade</span>
+                        <h3>${atual.relative_humidity_2m}%</h3>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.10); padding:15px; border-radius:12px;">
+                        <span>💨 Vento</span>
+                        <h3>${atual.wind_speed_10m} km/h</h3>
+                    </div>
+
+                    <div style="background:rgba(255,255,255,0.10); padding:15px; border-radius:12px;">
+                        <span>🌧️ Precipitação</span>
+                        <h3>${atual.precipitation} mm</h3>
+                    </div>
+
+                </div>
+
+                <p style="font-size:11px; color:#c5d9e8; margin-top:18px;">
+                    Atualização: ${new Date(atual.time).toLocaleString("pt-BR")}
+                </p>
+
+            </div>
+        `;
+
+    } catch (erro) {
+        elClima.textContent = erro.message;
+
+    } finally {
+        botao.disabled = false;
+        botao.textContent = "Buscar";
+    }
+}
+
+
+// EVENTO DO BOTÃO
+botao.addEventListener("click", buscarClima);
+
+
+// PERMITIR BUSCAR COM ENTER
+inputCidade.addEventListener("keydown", function(event) {
+    if (event.key === "Enter") {
+        buscarClima();
+    }
+});
+
+    
+    
+    
+</script>
+
+</body>
+</html>

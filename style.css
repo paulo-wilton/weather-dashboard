@@ -1,0 +1,171 @@
+ * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            color: #fff;
+            background: linear-gradient(135deg, #101c3c, #234c78, #4385a5);
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px;
+        }
+
+        .card {
+            padding: 40px 32px;
+            border-radius: 28px;
+            background: rgba(255, 255, 255, 0.12);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(18px);
+            text-align: center;
+        }
+
+        .icon {
+            font-size: 55px;
+            margin-bottom: 15px;
+        }
+
+        .subtitle {
+            color: #c5d9e8;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 3px;
+            margin-bottom: 12px;
+        }
+
+        h1 {
+            font-size: 38px;
+            font-weight: 700;
+            margin-bottom: 8px;
+        }
+
+        #data {
+            color: #c5d9e8;
+            font-size: 14px;
+            margin-bottom: 35px;
+        }
+
+        .search {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 30px;
+        }
+
+        input {
+            flex: 1;
+            min-width: 0;
+            padding: 15px 18px;
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 12px;
+            outline: none;
+            background: rgba(255,255,255,0.12);
+            color: white;
+            font-size: 14px;
+            transition: 0.3s;
+        }
+
+        input::placeholder {
+            color: #c5d9e8;
+        }
+
+        input:focus {
+            border-color: #8ed5ff;
+            background: rgba(255,255,255,0.18);
+        }
+
+        button {
+            padding: 0 22px;
+            border: none;
+            border-radius: 12px;
+            background: #fff;
+            color: #234c78;
+            font-size: 14px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #c9eaff;
+            transform: translateY(-2px);
+        }
+
+        #clima {
+            padding: 22px;
+            border-radius: 16px;
+            background: rgba(255,255,255,0.10);
+            color: #fff;
+            font-size: 16px;
+            line-height: 1.7;
+            min-height: 70px;
+        }
+
+        .footer {
+            margin-top: 25px;
+            color: #b4ccdd;
+            font-size: 11px;
+            letter-spacing: 1px;
+        }
+
+        @media (max-width: 400px) {
+            .card {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 32px;
+            }
+
+            .search {
+                flex-direction: column;
+            }
+
+            button {
+                padding: 15px;
+            }
+        }
+        .btn-calendario {
+
+  position: fixed;
+
+  top: 16px;
+
+  right: 16px;
+
+  z-index: 1000;
+
+  display: inline-flex;
+
+  align-items: center;
+
+  gap: 8px;
+
+  height: 44px;
+
+  padding: 0 16px;
+
+  background: #c2410c;
+
+  color: #fff;
+
+  font: 600 15px system-ui, sans-serif;
+
+  text-decoration: none;
+
+  border-radius: 10px;
+
+  box-shadow: 0 2px 8px rgba(0, 0, 0, .25);
+
+}
+
+.btn-calendario:hover { background: #9a3412; }
